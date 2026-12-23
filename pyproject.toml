@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keep-warm-engine"
+version = "0.1.0"
+description = "Write, perform, mix and master music in Python. No plugins, no DAW, no song generator."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0,<2.4", "scipy>=1.14", "numba>=0.61", "soundfile>=0.12", "librosa>=0.10", "pyloudnorm>=0.1.1",
+  "pedalboard>=0.9", "praat-parselmouth>=0.4.4", "pyworld>=0.3.5", "setuptools<81",
+]
+[project.optional-dependencies]
+voice = ["faster-whisper>=1.0"]
+
+[tool.setuptools]
+packages = ["kw"]
+[tool.setuptools.package-data]
+kw = ["*.json"]

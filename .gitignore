@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+build/
+.venv/
+.slots/
+/instruments/
+out/
+stems/
+*.wav
+*.mp3
+*.flac
