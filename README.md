@@ -45,6 +45,9 @@ The text at the top of each file is its manual. Read that before using a module.
 | `kw.winds` | sax, brass, flute, strings, choir and whistle, with real legato, bends and falls |
 | `kw.synth` | leads, pads, plucks, FM, a Famicom chip, risers |
 | `kw.voice` | someone says a line; you make them sing it on your notes. Choirs, chops, vocoder |
+| `kw.deep` | slow, low, enormous: a breathing ground note, bowed low strings, bowls and bells, soft pulses, light that rises with every beat |
+| `kw.space` | rooms you place sounds in by metres (pool hall, chapel, valley, snow, van), moving sources, widening, a reverb that lasts half a minute |
+| `kw.nature` | rain on six surfaces, drips, lapping water, wind, thunder, footsteps, the quiet of a big room |
 | `kw.fx` | reverbs, rooms and phones for dialogue, ducking, saturation, "under water" |
 | `kw.glitch` | stutters, scratches, tape stops and beat juggling, written as a table |
 | `kw.mix` | mixer, automation, kick and bass carving, loudness meter, master |
@@ -67,7 +70,7 @@ The recordings are other people's work, so they are not in this repository.
 
 | | Plays |
 |---|---|
-| straight away | all of `synth`, `fx`, `glitch`, `mix`, `voice`; the `chip` drum kit; clavinet, organ, music box, whistle; every bass (as a string model) |
+| straight away | all of `synth`, `deep`, `space`, `nature`, `fx`, `glitch`, `mix`, `voice`; the `chip` drum kit; clavinet, organ, music box, whistle; every bass (as a string model) |
 | after `python -m kw.instruments` | every drum kit, grand and upright piano, Rhodes, Wurlitzer, CP80, Pianet, muted funk guitar |
 | only with your own copies | sax, brass, flute, strings, choir, vibraphone, marimba, glockenspiel, harp, clean and nylon guitar, recorded basses, recorded kitchen sounds. These were cut and renamed by hand and have no download yet. The patterns the engine looks for are in `kw/keys.py` (`bank`), `kw/winds.py` (`_defs`, `_ens`) and `kw/bass.py` |
 

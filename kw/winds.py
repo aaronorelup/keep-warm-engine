@@ -240,7 +240,7 @@ def _bank(name):
         except OSError:
             if os.path.exists(tmp): os.remove(tmp)
     L = []
-    for f, m, lay, kind, who, a in C["S"]: s = _S(os.path.join(DIR, f), m, lay, kind, who); s.a = a; L.append(s)
+    for f, m, lay, kind, who, a in C["S"]: s = _S(os.path.join(DIR, f.replace("\\", "/")), m, lay, kind, who); s.a = a; L.append(s)
     if name != "singers": _align(L)
     else:
         for w in {s.who for s in L}: _align([s for s in L if s.who == w])
