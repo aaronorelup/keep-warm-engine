@@ -8,7 +8,7 @@ t0 = time.time(); bad = []
 def ok(name, c, v=""): print(f"{'ok  ' if c else 'FAIL'} {time.time() - t0:5.1f}s  {name} {v}", flush=True); bad.extend([] if c else [name])
 def freq(x, lo, hi, sr=48000):
     x = np.asarray(x, float).mean(1)[int(.3 * sr):int(1.3 * sr)]; S = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 20)); f = np.fft.rfftfreq(1 << 20, 1 / sr); m = (f > lo) & (f < hi); return float(f[m][S[m].argmax()])
-for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature mouth melody instruments".split(): importlib.import_module("kw." + m)
+for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature mouth melody morph decks instruments".split(): importlib.import_module("kw." + m)
 ok("every module imports", True)
 from kw import bass as B, fx as F, keys as K, mix as M, synth as S, winds as Wi
 from kw.core import A4, HOME, Note, hz, load, missing
@@ -40,5 +40,13 @@ ok("talking bass and choir", all(np.isfinite(q).all() and .05 < np.abs(q).max() 
 w = [Note(.2 + .5 * i, .45, q) for i, q in enumerate((62, 65, 65, 69.5))]; q = Me.steal(S.lead(w, 2.6, sub=0, vib=0, glide=0, space=0)); c = max([abs(a.p - b.p) * 100 for a, b in zip(q, w)]) if len(q) == 4 else 999; ok("a tune taken from audio", c < 30 and min(a.art["conf"] for a in q) > .6, round(c, 1))
 x, seg = Mo.babble(); m = Me.from_speech(x, "D bayati", seg); Q = Me.scale("D bayati"); ok("a tune taken from speech, in a quarter-tone scale", len(m) == len(seg) and all(abs(Q.snap(a.p) - a.p) < 1e-6 for a in m), [a.p for a in m])
 r = Me.answer(w, "D minor"); ok("a reply that lands home; inverted twice is the tune; facts", Q.degree(r[-1].p) == 1 and [a.p for a in Me.vary(Me.vary(w, "invert"), "invert")] == [a.p for a in w] and Me.report(w)["range_semitones"] == 7.5)
+from kw import morph as Mf, decks as Dk, drums as D, glitch as G
+lead = S.lead(N(57), 2, vib=0) * .5; y = Mf.resynth_melody(N(64), 2, lead); z = Mf.oscillator_from(lead, 69, 2); w = Mf.pitch_shift(Mf.stretch(lead, 1.3), 3)
+c = {"resynth": cents(y, 64), "oscillator": cents(z, 69), "stretched and shifted": cents(w, 60)}; ok("a recording becomes an instrument, in tune", max(map(abs, c.values())) < 15 and len(w) == round(len(lead) * 1.3), {k: round(float(v), 1) for k, v in c.items()})
+a, b = Mf.hpss(lead); ok("tonal and hits add back", np.abs(a + b - lead).max() < 1e-5)
+g = Grid(120); x = D.render(D.groove(g, {"kick": "X...x...", "snare": "....X..."}, bars=2), 4, "chip") * .5; r = Grid([(0, 120, "ramp"), (8, 132)])
+y = Dk.conform(x, 120, r); e = max(min(abs(t - r.sec(k)) for t in G.onsets(y)) for k in range(0, 8, 2)); ok("a loop follows a moving tempo", e < .005 and abs(len(y) / 48000 - r.sec(8)) < .001, f"{1000 * e:.1f} ms")
+z, t = Dk.echo_join(x, lead, 120); q, t2 = Dk.false_drop(lead, x, 120, "stop"); ok("hand-overs land where they say", t == len(x) / 48000 and np.array_equal(q[round(t2 * 48000):], x) and np.isfinite(z).all())
+f = Dk.key_fit("A minor", "Bb minor")[0]; ok("keys that fit", (f.semis, f.relation) == (-1, "same"), f)
 shutil.rmtree(W, ignore_errors=True)
 print("SMOKE OK" if not bad else f"FAILED: {bad}"); sys.exit(bool(bad))

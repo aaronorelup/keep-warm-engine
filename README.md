@@ -50,6 +50,8 @@ The text at the top of each file is its manual. Read that before using a module.
 | `kw.nature` | rain on six surfaces, drips, lapping water, wind, thunder, footsteps, the quiet of a big room |
 | `kw.mouth` | a spoken line becomes an instrument: syllables as keys, beatbox, a shout as a lead, a talking bass, a choir. Works without a recording |
 | `kw.melody` | take a tune from a performance or a spoken line, answer it, vary it, measure it. Scales in cents, maqam and gamelan too |
+| `kw.morph` | any sound becomes something else: time-stretch, pitch-shift, tonal/hits split, a recording as an oscillator or a melody, morphs, tape scrubs, bad phone calls |
+| `kw.decks` | joining two finished songs: tempo matching (moving tempos and stems too), key finder and fit, filter sweeps, echo joins, double and false drops, radio dial, rewinds |
 | `kw.fx` | reverbs, rooms and phones for dialogue, ducking, saturation, "under water" |
 | `kw.glitch` | stutters, scratches, tape stops and beat juggling, written as a table |
 | `kw.mix` | mixer, automation, kick and bass carving, loudness meter, master |
