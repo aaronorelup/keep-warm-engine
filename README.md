@@ -48,6 +48,8 @@ The text at the top of each file is its manual. Read that before using a module.
 | `kw.deep` | slow, low, enormous: a breathing ground note, bowed low strings, bowls and bells, soft pulses, light that rises with every beat |
 | `kw.space` | rooms you place sounds in by metres (pool hall, chapel, valley, snow, van), moving sources, widening, a reverb that lasts half a minute |
 | `kw.nature` | rain on six surfaces, drips, lapping water, wind, thunder, footsteps, the quiet of a big room |
+| `kw.mouth` | a spoken line becomes an instrument: syllables as keys, beatbox, a shout as a lead, a talking bass, a choir. Works without a recording |
+| `kw.melody` | take a tune from a performance or a spoken line, answer it, vary it, measure it. Scales in cents, maqam and gamelan too |
 | `kw.fx` | reverbs, rooms and phones for dialogue, ducking, saturation, "under water" |
 | `kw.glitch` | stutters, scratches, tape stops and beat juggling, written as a table |
 | `kw.mix` | mixer, automation, kick and bass carving, loudness meter, master |

@@ -8,7 +8,7 @@ t0 = time.time(); bad = []
 def ok(name, c, v=""): print(f"{'ok  ' if c else 'FAIL'} {time.time() - t0:5.1f}s  {name} {v}", flush=True); bad.extend([] if c else [name])
 def freq(x, lo, hi, sr=48000):
     x = np.asarray(x, float).mean(1)[int(.3 * sr):int(1.3 * sr)]; S = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 20)); f = np.fft.rfftfreq(1 << 20, 1 / sr); m = (f > lo) & (f < hi); return float(f[m][S[m].argmax()])
-for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature instruments".split(): importlib.import_module("kw." + m)
+for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature mouth melody instruments".split(): importlib.import_module("kw." + m)
 ok("every module imports", True)
 from kw import bass as B, fx as F, keys as K, mix as M, synth as S, winds as Wi
 from kw.core import A4, HOME, Note, hz, load, missing
@@ -31,5 +31,14 @@ s = song(.8); d = os.path.join(W, "out", "cache", "t"); a = {f: os.path.getmtime
 ok("a song writes a preview, stems and notes", all(os.path.exists(os.path.join(W, *p.split("/"))) for p in ("out/t/v02.mp3", "out/t/v02.wav", "stems/t/bass.flac", "stems/t/meta.json")))
 same = {k.split("__")[0] for k in a if b.get(k) == a[k]}; ok("only the changed part was rendered again", same == {"bass"}, same)
 ok("mastered to -13 LUFS under -1 dB", abs(M.loudness(load("out/t/v02.wav"))["I"] + 13) < .7 and np.abs(load("out/t/v02.wav")).max() < .9, round(float(M.loudness(load("out/t/v02.wav"))["I"]), 2))
+from kw import melody as Me, mouth as Mo, voice as V
+from kw.core import Grid
+g = Grid(120); k = Mo.syllable_kit(); y = k.play([Note(.3, .5, 57, .8, {"chop": 1})], 1); ok("a syllable is a playable key", len(k) == 5 and abs(V.track(y, [Note(.3, .5, 57)])[0]) < 25, k.names)
+y = k.play(k.write(g, "0 1x2 - r2 | 4+5 _ mo -"), 4.5); z = Mo.beatbox(g, {"kick": "X...x...", "snare": "....X...", "hat": "x.x.x.x."}, 1); ok("syllables written as text, a beatbox groove", all(.05 < np.abs(q).max() <= 1 for q in (y, z)))
+c = float(V.track(Mo.voice_lead([Note(.2, .8, 64.5)], 1.2), [Note(.2, .8, 64.5)])[0]); ok("a shout as a lead, on a quarter tone", abs(c) < 35, round(c, 1))
+ok("talking bass and choir", all(np.isfinite(q).all() and .05 < np.abs(q).max() <= 1 for q in (Mo.voice_bass([Note(0, 1, 36)], 1.2), Mo.choir([(0, 1, ["A3", "C4", "E4"])], 1.5))))
+w = [Note(.2 + .5 * i, .45, q) for i, q in enumerate((62, 65, 65, 69.5))]; q = Me.steal(S.lead(w, 2.6, sub=0, vib=0, glide=0, space=0)); c = max([abs(a.p - b.p) * 100 for a, b in zip(q, w)]) if len(q) == 4 else 999; ok("a tune taken from audio", c < 30 and min(a.art["conf"] for a in q) > .6, round(c, 1))
+x, seg = Mo.babble(); m = Me.from_speech(x, "D bayati", seg); Q = Me.scale("D bayati"); ok("a tune taken from speech, in a quarter-tone scale", len(m) == len(seg) and all(abs(Q.snap(a.p) - a.p) < 1e-6 for a in m), [a.p for a in m])
+r = Me.answer(w, "D minor"); ok("a reply that lands home; inverted twice is the tune; facts", Q.degree(r[-1].p) == 1 and [a.p for a in Me.vary(Me.vary(w, "invert"), "invert")] == [a.p for a in w] and Me.report(w)["range_semitones"] == 7.5)
 shutil.rmtree(W, ignore_errors=True)
 print("SMOKE OK" if not bad else f"FAILED: {bad}"); sys.exit(bool(bad))
