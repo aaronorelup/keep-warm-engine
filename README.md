@@ -52,6 +52,9 @@ The text at the top of each file is its manual. Read that before using a module.
 | `kw.melody` | take a tune from a performance or a spoken line, answer it, vary it, measure it. Scales in cents, maqam and gamelan too |
 | `kw.morph` | any sound becomes something else: time-stretch, pitch-shift, tonal/hits split, a recording as an oscillator or a melody, morphs, tape scrubs, bad phone calls |
 | `kw.decks` | joining two finished songs: tempo matching (moving tempos and stems too), key finder and fit, filter sweeps, echo joins, double and false drops, radio dial, rewinds |
+| `kw.machines` | drum machines (909, 808, house, techno, gabber, dub), seven style grooves, breaks made and chopped from nothing, patterns in any meter |
+| `kw.strings` | percussive steel-string guitar and acoustic bass by physical model, body hits, altered tunings, a lone violin, a bass that talks or turns into another |
+| `kw.extras` | shimmer reverb |
 | `kw.fx` | reverbs, rooms and phones for dialogue, ducking, saturation, "under water" |
 | `kw.glitch` | stutters, scratches, tape stops and beat juggling, written as a table |
 | `kw.mix` | mixer, automation, kick and bass carving, loudness meter, master |

@@ -8,7 +8,7 @@ t0 = time.time(); bad = []
 def ok(name, c, v=""): print(f"{'ok  ' if c else 'FAIL'} {time.time() - t0:5.1f}s  {name} {v}", flush=True); bad.extend([] if c else [name])
 def freq(x, lo, hi, sr=48000):
     x = np.asarray(x, float).mean(1)[int(.3 * sr):int(1.3 * sr)]; S = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 20)); f = np.fft.rfftfreq(1 << 20, 1 / sr); m = (f > lo) & (f < hi); return float(f[m][S[m].argmax()])
-for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature mouth melody morph decks instruments".split(): importlib.import_module("kw." + m)
+for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature mouth melody morph decks machines strings extras instruments".split(): importlib.import_module("kw." + m)
 ok("every module imports", True)
 from kw import bass as B, fx as F, keys as K, mix as M, synth as S, winds as Wi
 from kw.core import A4, HOME, Note, hz, load, missing
@@ -48,5 +48,13 @@ g = Grid(120); x = D.render(D.groove(g, {"kick": "X...x...", "snare": "....X..."
 y = Dk.conform(x, 120, r); e = max(min(abs(t - r.sec(k)) for t in G.onsets(y)) for k in range(0, 8, 2)); ok("a loop follows a moving tempo", e < .005 and abs(len(y) / 48000 - r.sec(8)) < .001, f"{1000 * e:.1f} ms")
 z, t = Dk.echo_join(x, lead, 120); q, t2 = Dk.false_drop(lead, x, 120, "stop"); ok("hand-overs land where they say", t == len(x) / 48000 and np.array_equal(q[round(t2 * 48000):], x) and np.isfinite(z).all())
 f = Dk.key_fit("A minor", "Bb minor")[0]; ok("keys that fit", (f.semis, f.relation) == (-1, "same"), f)
+from kw import machines as X, strings as St, extras as Ex
+g = Grid(120); m = X.Meter("7/8:2+2+3, 5/4", 4); e = X.write(g, m, {"kick": "@odd", "snare": "@even", "hat": "x."}); x = X.render(e, g.sec(m.total), "909")
+ok("a drum machine in 7/8 and 5/4", m.total == 17 and len(X.times(e, "hat")) == 34 and x.shape == (int(8.5 * 48000), 2) and .1 < np.abs(x).max() <= .9)
+x = X.render(X.bank("two_step", g, 2), 4, "two_step"); y = X.make_break("amber", 165).audio; ok("a style and a break from nothing", .1 < np.abs(x).max() <= .9 and len(y) == round(8 * 60 / 165 * 48000))
+c = {"pluck": cents(St.guitar(N(52), 2), 52), "harmonic": cents(St.guitar([Note(0, 1.6, 64, .7, {"tech": "harm", "string": 6})], 2), 64), "open d": cents(St.guitar(N(38), 2, tuning="dadgad"), 38), "bow": cents(St.bowed(N(69), 2, vib=0), 69), "talking bass": cents(St.say(N(33), 2, "wa"), 33)}
+ok("strings are in tune", max(map(abs, c.values())) < 12, {k: round(float(v), 1) for k, v in c.items()})
+x = St.hit("thumb"); y = St.hit("nails"); q = lambda z: np.abs(np.diff(z.mean(1))).sum() / np.abs(z).sum(); ok("hands on the wood: thumb dark, nails bright", q(y) > 3 * q(x))
+ok("shimmer climbs an octave", freq(Ex.shimmer(St.bowed(N(57), 2, vib=0), 1, 0)[96000:], 380, 480) > 430)
 shutil.rmtree(W, ignore_errors=True)
 print("SMOKE OK" if not bad else f"FAILED: {bad}"); sys.exit(bool(bad))
