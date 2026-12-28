@@ -55,7 +55,7 @@ import re, glob as _glob, json, math, hashlib
 from dataclasses import dataclass
 import numpy as np, soundfile as sf
 from numba import njit
-from .core import SR, HOME, missing, Note, hz, midi, n_
+from .core import SR, HOME, missing, _rel, Note, hz, midi, n_
 
 CTL = 64                                   # pitch-curve step in samples
 _NT, _NP = 32, 512                         # sinc taps, phases
@@ -257,14 +257,14 @@ def _find(p):
     if os.path.exists(p): return p
     q = os.path.splitext(p)[0] + ".flac"
     if os.path.exists(q): return q
-    alt = os.path.join(os.path.dirname(p), "..", "..", os.path.basename(q)); return alt if os.path.exists(alt) else None
+    alt = os.path.normpath(os.path.join(os.path.dirname(p), "..", "..", os.path.basename(q))); return alt if os.path.exists(alt) else None      # normpath: Linux won't walk through a folder that isn't there
 
 class Bank:
     def __init__(s, regions, name="bank", gain=0.0, mode="harm", fix_pitch=True, ring=False, velmap=None, hush=0):
         s.hush = hush; s.name, s.gain, s.ring, s.velmap = name, gain, ring, velmap; s.rel = [r for r in regions if r.trig == "release"]
         s.reg = [r for r in regions if r.trig == "attack"]
         if not s.reg: raise ValueError(f"no regions in {name}")
-        key = hashlib.sha1((mode + "|v7|" + "|".join(f"{os.path.relpath(r.path, HOME)}:{r.key}" for r in regions)).encode()).hexdigest()[:12]
+        key = hashlib.sha1((mode + "|v7|" + "|".join(f"{_rel(r.path, HOME)}:{r.key}" for r in regions)).encode()).hexdigest()[:12]
         f = os.path.join(HOME, "instruments", "_cal", f"{re.sub('[^a-zA-Z0-9]', '_', name)}_{key}.json")
         cal = json.load(open(f)) if os.path.exists(f) else None
         if cal is None or len(cal) != len(regions):
@@ -319,8 +319,8 @@ class Bank:
             if "layer" in q and q["layer"] is not None and q["layer"] not in layers: continue
             k = note_number(q["note"]) + 12 * octave
             out.append(Region(f, k, k, k, l / nl, (l + 1) / nl, int(q["rr"]) if q.get("rr") else 0, trig="attack"))
-        if not out: raise missing(os.path.relpath(os.path.dirname(g), os.path.join(HOME, "instruments")).replace(os.sep, "/"))
-        return cls(out, name or re.sub(r"\W+", "_", os.path.relpath(os.path.dirname(g), HOME)), gain, mode, **kw)
+        if not out: raise missing(_rel(os.path.dirname(g), os.path.join(HOME, "instruments")).replace(os.sep, "/"))
+        return cls(out, name or re.sub(r"\W+", "_", _rel(os.path.dirname(g), HOME)), gain, mode, **kw)
 
     def pick(s, p440, layer, count, rng, rr="auto"):
         """region for a pitch (midi, A=440 scale) in a layer. count = how many times this key has just been repeated."""

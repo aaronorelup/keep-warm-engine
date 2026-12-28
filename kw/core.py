@@ -17,6 +17,10 @@ WORK = os.path.abspath(os.environ.get("KW_WORK") or os.getcwd())
 def missing(what):
     return FileNotFoundError(f"kw: no recordings for {what} under {os.path.join(HOME, 'instruments')}. `python -m kw.instruments` fetches the drum kits, keyboards and funk guitar; "
                              "for winds, strings, choir, mallets, harp, clean and nylon guitar and kitchen sounds see 'Recordings' in the README")
+def _rel(path, base):
+    """os.path.relpath, but a path on another Windows drive comes back whole instead of raising"""
+    try: return os.path.relpath(path, base)
+    except ValueError: return os.path.abspath(path)
 STEMS = ["drums", "bass", "harmony", "melody", "vocals", "dialogue", "synthvox", "fx"]
 
 def hz(m, tune=0.0): return A4 * 2.0 ** ((np.asarray(m, float) - 69 + tune / 100) / 12)

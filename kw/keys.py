@@ -33,7 +33,7 @@ GUITARS
       'nail', 'mute'. art vib .15-.3 on long melody notes; slide_from=-1 or -2 for a slid note.
   funkgtr(wah=None, mute=0, pickup='quack', squash=.6, amp=.3, bright=.5, double=False, strum=.014)   Strat chords. Feed it from
       comp(..., style='funk', updown=True); 's' in the rhythm = scratch. double=True = two real takes, left and right. pickup 'quack' | 'bridge'.
-  funkmute(wah=None)   single-string muted funk line, 40-71, always short.
+  funkmute(wah=None, tune="tail")   single-string muted funk line, 40-71, always short. tune="heard": in tune from its first moment.
   strum(chord, t, d, v, spread=.018, dir='down') -> Notes.   bossa(grid, chords, at=0, vel=.62) -> Notes: thumb + fingers, 2-bar pattern.
   gliss(p0, p1, t, d, scale, root) -> Notes for harp/marimba/vibes runs (scale = pitch classes above root; default G major).
 
@@ -452,6 +452,7 @@ def bank(name):
     if name == "nylon": return Bank.files(I + "guitar/nylon/*.flac", r"^s\d_" + N + "_(?P<layer>pp|mf|ff)", ["pp", "mf", "ff"], hush=14)
     if name == "strat": return Bank.files(I + "guitar/strat/*.flac", "^" + N + r"_s\d_(?P<layer>soft_)?0?(?P<rr>\d)", ["soft_", ""], name="strat") if False else Bank.sfz(I + "guitar/strat/EGuitarFSBS-direct bridge 20220911.sfz")
     if name == "funkmute": return Bank.sfz(I + "guitar/funky/Damiens funky guitar.sfz")
+    if name == "funkmute_heard": return _by_ear(Bank.sfz(I + "guitar/funky/Damiens funky guitar.sfz"))
     raise KeyError(name)
 
 # ====================================================================== electric pianos
@@ -733,6 +734,17 @@ def nylon(notes, length_s, seed=0, noise=.4, bright=.5, air=.3, body=.5, width=.
     x = bank("nylon").render(ns, length_s, seed, rel=.055, dyn=dyn, bright=(bright - .5) * 12, touch=4, vtilt=7, spread=.10, choke=.012); m = x + (_squeaks(ns, length_s, seed + 3, noise) + 0)[:, None]
     m = m + _thumps(ns, length_s, seed + 7, noise * .55, 130, 1500); m = _eq(m, ("hp", 62), ("peak", 105, 3.0 * body, 1.6), ("peak", 215, 2.2 * body, 1.5), ("peak", 480, -1.5, 1.2), ("peak", 2800, 1.0, .8), ("high", 7000, 1.5)); return _bus(_air(m, air * (.6 + width), .3, .55, 61), length_s, -0.5, level)
 
+def _by_ear(b, t0=.025, t1=.14):
+    """tunes each recording of a bank by the pitch of its first moment instead of its tail: a hard-plucked muted string starts sharp, and a short note is over before it settles."""
+    import parselmouth
+    from .sampler import load_raw
+    for r in b.reg:
+        x, sr = load_raw(r.path); c = r.cal; f = c["f0"]; p = parselmouth.Sound(x.mean(1).astype(float)[int(c["on"]):][:int((t1 + .02) * sr)], sr).to_pitch_ac(time_step=.005, pitch_floor=max(55, f * .7), pitch_ceiling=f * 1.45, voicing_threshold=.25)
+        t = p.xs(); v = p.selected_array["frequency"]; v = v[(t > t0) & (t < t1) & (v > 0)]
+        if len(v) > 3 and abs(1200 * math.log2(np.median(v) / f)) < 100: r.cal = {**c, "f0": float(np.median(v))}
+        r.cal = {**r.cal, "key": 69 + 12 * math.log2(r.cal["f0"] / 440.0)}
+    return b
+
 def _tau_strat(q):
     o = max([m for m in (40, 45, 50, 55, 59, 64) if m <= q.p + .5] or [40]); return .052 / (2 * .648 * float(hz(o)))
 
@@ -779,9 +791,10 @@ def funkgtr(notes, length_s, seed=0, wah=None, mute=0.0, pickup="quack", squash=
     else: x = to_stereo(one(seed, 0))
     return _bus(_air(x, width, .14, .7, 63), length_s, 2.0, level)
 
-def funkmute(notes, length_s, seed=0, wah=None, amp=.3, width=.15, level=0.0):
-    """single-note muted funk line guitar (chicken pickin'), E2..B4. Every note is short, whatever its d."""
-    x = bank("funkmute").render(notes, length_s, seed, rel=.02, dyn=14, touch=3).mean(1).astype(np.float32); x = _compress(_eq(x, ("hp", 110), ("peak", 350, -2, .8)), -22, 3.5, .004, .08, 6, 4)
+def funkmute(notes, length_s, seed=0, wah=None, amp=.3, width=.15, level=0.0, tune="tail"):
+    """single-note muted funk line guitar (chicken pickin'), E2..B4. Every note is short, whatever its d.
+    tune: "tail" trusts the settled string, so short notes sound sharp, as muted strings do; "heard" tunes the first moment instead (for a line that doubles something in tune)."""
+    x = bank("funkmute" if tune == "tail" else "funkmute_heard").render(notes, length_s, seed, rel=.02, dyn=14, touch=3).mean(1).astype(np.float32); x = _compress(_eq(x, ("hp", 110), ("peak", 350, -2, .8)), -22, 3.5, .004, .08, 6, 4)
     if wah is not None: x = _wah(x, wah, len(x), 420, 2600, 4.0)
     x = _sat(x * 2, amp, .5) / 2; return _bus(_air(to_stereo(_eq(x, ("high", 4000, 2.5), ("lp", 8500, 1))), width, .14, .7, 65), length_s, -2.5, level)
 

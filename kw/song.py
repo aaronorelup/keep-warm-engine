@@ -18,7 +18,7 @@
 from __future__ import annotations
 import glob, re, subprocess, time
 from .core import *
-from .core import HOME, WORK, A4
+from .core import HOME, WORK, A4, _rel
 from . import fx as F
 from .mix import carve, mono_below
 ROOMS = {"kitchen": ("across_room", dict(dist=.28, lufs=-19.5)), "close": ("intimate", dict(lufs=-20)), "appliance": ("appliance", dict(lufs=-21)), "across": ("across_room", dict(dist=.75, pan_=.7, lufs=-20)), "bathroom": ("bathroom", dict(wet=.42, lufs=-19.5)),
@@ -111,7 +111,7 @@ class Song:
         sf.write(w, mix * g, SR, subtype="PCM_16"); mp = w[:-3] + "mp3"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", w, "-b:a", "160k", "-metadata", f"comment={note}", mp], check=True)
         if lufs is None: os.remove(w)
-        print(f"== {s.name} {os.path.relpath(mp, WORK)}  {time.time() - s.t_start:.0f}s render  edits {meta['edits']}  peaks " + " ".join(f"{k}:{20 * math.log10(max(q, 1e-6)):.0f}" for k, q in pk.items()))
+        print(f"== {s.name} {_rel(mp, WORK)}  {time.time() - s.t_start:.0f}s render  edits {meta['edits']}  peaks " + " ".join(f"{k}:{20 * math.log10(max(q, 1e-6)):.0f}" for k, q in pk.items()))
         for a in range(0, s.bars, 8 if s.bars > 40 else 4):
             b = min(s.bars, a + (8 if s.bars > 40 else 4)); i, j = n_(s.t(a)), n_(s.t(b)); L = lambda x: F.lufs(x[i:j]) if np.abs(x[i:j]).max() > 1e-4 else -99
             print(f"  bars {a:2d}-{b:2d}  mix {L(mix):6.1f} LUFS | " + " ".join(f"{k[:5]} {L(x):5.0f}" for k, x in o.items()))
