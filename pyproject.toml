@@ -15,6 +15,7 @@ dependencies = [
 ]
 [project.optional-dependencies]
 voice = ["faster-whisper>=1.0"]
+speak = ["onnxruntime>=1.17", "kokoro-onnx>=0.4"]
 
 [tool.setuptools]
 packages = ["kw"]

@@ -8,7 +8,7 @@ t0 = time.time(); bad = []
 def ok(name, c, v=""): print(f"{'ok  ' if c else 'FAIL'} {time.time() - t0:5.1f}s  {name} {v}", flush=True); bad.extend([] if c else [name])
 def freq(x, lo, hi, sr=48000):
     x = np.asarray(x, float).mean(1)[int(.3 * sr):int(1.3 * sr)]; S = np.abs(np.fft.rfft(x * np.hanning(len(x)), 1 << 20)); f = np.fft.rfftfreq(1 << 20, 1 / sr); m = (f > lo) & (f < hi); return float(f[m][S[m].argmax()])
-for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature mouth melody morph decks machines strings extras instruments".split(): importlib.import_module("kw." + m)
+for m in "core fx mix sampler bass drums keys winds synth voice glitch talk song deep space nature mouth melody morph decks machines strings extras speak sung check glide amp disc struck sheet instruments".split(): importlib.import_module("kw." + m)
 ok("every module imports", True)
 from kw import bass as B, fx as F, keys as K, mix as M, synth as S, winds as Wi
 from kw.core import A4, HOME, Note, hz, load, missing
@@ -24,6 +24,9 @@ y = Sp.put(S.lead(N(69), 2), "pool_hall", (3, 5, 1.5)); z = Na.rain(2, "window",
 if not os.path.exists(os.path.join(HOME, "instruments", "winds")):
     try: Wi.sax(N(69), 1.); ok("a missing recording says so", False)
     except FileNotFoundError as e: ok("a missing recording says so", "README" in str(e))
+d = os.path.join(W, "flat"); os.makedirs(d); import soundfile as sf; from kw.sampler import Bank
+sf.write(os.path.join(d, "A3.flac"), np.sin(2 * np.pi * 220 * np.arange(48000) / 48000) * np.exp(-np.arange(48000) / 2e4) * .5, 48000); open(os.path.join(d, "x.sfz"), "w").write("<region> sample=samples/gone/A3.wav key=57\n")
+ok("recordings that lie beside their .sfz are found on every system", len(Bank.sfz(os.path.join(d, "x.sfz")).reg) == 1)
 def song(vel):
     s = Song(120, 4, "t"); s.play("melody-lead", S.lead, s.seq([(0, 1, "A4", vel), (2, 1, "C5")]), gain=-8); s.play("bass", B.electric, s.seq([(i, .8, "A1") for i in range(16)]), tone="finger", engine="model", gain=-6)
     s.kicks([0, 1, 2]); s.edit([(3, 0, 1, "stutter", {"div": .25}, "melody")]); s.finish("test", lufs=-13); return s
@@ -56,5 +59,36 @@ c = {"pluck": cents(St.guitar(N(52), 2), 52), "harmonic": cents(St.guitar([Note(
 ok("strings are in tune", max(map(abs, c.values())) < 12, {k: round(float(v), 1) for k, v in c.items()})
 x = St.hit("thumb"); y = St.hit("nails"); q = lambda z: np.abs(np.diff(z.mean(1))).sum() / np.abs(z).sum(); ok("hands on the wood: thumb dark, nails bright", q(y) > 3 * q(x))
 ok("shimmer climbs an octave", freq(Ex.shimmer(St.bowed(N(57), 2, vib=0), 1, 0)[96000:], 380, 480) > 430)
+from kw import speak as Sk
+q = Sk.syllables([(c, .1 + .08 * i, .18 + .08 * i) for i, c in enumerate("stˈeəz ɐɡˈɛn, ˈɪndʌstɹi")]); ok("a spoken line is cut into its syllables", [z.syl for z in q] == ["steəz", "ɐ", "ɡɛn", "ɪn", "dʌs", "tɹi"] and [z.word for z in q] == [0, 1, 1, 2, 2, 2])
+if not os.path.exists(os.path.join(Sk.DIR, "model.onnx")):
+    try: Sk.say(ph="a"); ok("a missing speech model says how to get it", False)
+    except FileNotFoundError as e: ok("a missing speech model says how to get it", "kw.speak --get" in str(e))
+from kw import sung as Su
+x, q = Su._line(); w = [Note(.5 + .5 * i, .45, p, .8) for i, p in enumerate((60, 62, 57, 59, 64))]; c = float(np.abs(V.track(Su.croon(x, q, w, 3.4, vib=0, scoop=0, human=0), w)).max()); ok("a line sung words first, in tune", c < 25, round(c, 1))
+y, m, _, r = Su.tuck(x, [s[2] for s in q], [.3 + .36 * i for i in range(5)], [58, 60, 56, 58, 61], free=0, lo=120, hi=500); z, t = Su.pocket(x, q, [.5, .75, 1.25, 1.5, 2.], human=0, lo=100)
+ok("a sung take moved onto the grid, a reading onto the beat", np.abs(np.diff(m) - .36).max() < .002 and np.abs(r - 1).max() < .3 and np.isfinite(z).all() and abs(t - .2) < 1e-6)
+from kw import check as Ck
+w = [Note(.2 + .6 * i, .5, q, .8) for i, q in enumerate((60, 64, 67, 72))]; x = Ck._tone(w, 3, 14, 12); x[59232] += .3; r = Ck.report({"a": x}, {"a": w}, quiet=True)["a"]; ok("a part 14 cents sharp, 12 ms late, with one click, is caught", abs(r["cents"] - 14) < 1 and 11 < r["ms"] < 16 and [t for t, _ in r["clicks"]] == [1.234], (r["cents"], r["ms"]))
+y = Ck._tone([Note(0, 3, 40, .8)], 3); ok("a covered tune, a minor ninth and parallel fifths are caught", min(b for _, b, _ in Ck.heard(x, y, w)) > 5 and max(b for _, b, _ in Ck.heard(x * .001, x + y, w)) == 0 and len(Ck.clashes({"a": [Note(0, 1, 60)], "b": [Note(.5, 1, 73), Note(.5, 1, 64)]})) == 1 and [q[1] for q in Ck.counterpoint({"s": [Note(0, 1, 67), Note(1, 1, 69)], "b": [Note(0, 1, 60), Note(1, 1, 62)]})] == ["parallel"])
+from kw import glide as Gl; from kw.core import SR, n_
+x = Gl.low([Note(0, .8, 33), Note(.8, .8, 40, .8, {"glide": .08})], 1.7); f = lambda a, b: float(np.abs(np.fft.rfft(x[n_(a):n_(b), 0] * np.hanning(n_(b) - n_(a)), 1 << 18))[:1400].argmax() * SR / (1 << 18)); ok("an 808 slides from A1 to E2", abs(1200 * np.log2(f(.25, .75) / 55)) < 15 and abs(1200 * np.log2(f(1.1, 1.55) / 82.407)) < 15, (round(f(.25, .75), 1), round(f(1.1, 1.55), 1)))
+x = Gl.chords([(0, .25, ["F3", "A3", "C4"], .9), (.3, 1., ["E3", "G3", "C4"], .9, .25, "oi")], 1.5); e = np.abs(x[n_(.3):n_(1.3)]).max(1).reshape(20, -1).max(1); ok("gliding chords pulse", np.isfinite(x).all() and e.max() > 2 * e.min(), round(float(e.max() / e.min()), 1))
+from kw import amp as Am
+x = Am._pluck(65.4, 1.2) + Am._pluck(98., 1.2, 1); e = [float(np.abs(Am.amp(x, v)).max()) for v in ("clean", "crunch", "lead", "dark", "rust")]; ok("five guitar amps", .1 < min(e) and max(e) < 1.1, [round(v, 2) for v in e])
+q = Am.amp(.3 * np.sin(2 * np.pi * 2217 * np.arange(48000) / 48000), "rust", gate=False); Q = np.abs(np.fft.rfft(q * np.hanning(48000))); h = np.ones(len(Q), bool); [h.__setitem__(slice(2217 * k - 14, 2217 * k + 15), False) for k in range(1, 11)]; ok("the hardest amp adds no false tones", 20 * np.log10(Q[60:][h[60:]].max() / Q.max()) < -55, round(float(20 * np.log10(Q[60:][h[60:]].max() / Q.max()))))
+from kw import disc as Di
+r = np.random.default_rng(0).normal(0, .1, (6 * 48000, 2)).astype(np.float32); y, u = Di.play(r, Di.stuck(4, 2), wow=0, drift=0, thump=0, rumble_db=-200); i, m = int(2.3 * 48000), 70000; ok("a stuck needle plays the same turn again", all(np.abs(y[i + 86400 * j:][:m] - y[i:][:m]).max() < 1e-3 for j in (1, 2)) and abs(len(y) / 48000 - 9.6) < .01 and Di.vinyl(r).shape == r.shape)
+z = Di.horn1924({"a": (r, 2.), "b": (r * .5, [(0, 3.), (3, .8)])}); P = np.abs(np.fft.rfft(z[:, 0])) ** 2; b = lambda lo, hi: 10 * np.log10(P[6 * lo:6 * hi].mean()); ok("one horn for the whole band: no lows, no air", b(300, 3300) - b(5000, 9000) > 20 and b(300, 3300) - b(60, 120) > 15, round(float(b(300, 3300) - b(60, 120))))
+from kw import struck as St
+x, M = St._bell(); m = St.learn(x, 67); f0 = 391.995; e = max(min(abs(1200 * np.log2(f / (f0 * k))) for f in m["f"]) for k, _, _ in M); w = [Note(.2 + .7 * i, .45, q, .8) for i, q in enumerate((62, 67, 74))]; c = max(abs(v) for _, v in Ck.pitch(St.ring(w, 2.6, m), w)); ok("one stroke on a bell becomes a tuned instrument", e < 5 and c < 5, (round(float(e), 2), c))
+w = [Note(.1, .8, 72, .8), Note(1, .5, 76, .8)]; z = [f(w, 2) for f in (St.toypiano, St.musicbox, St.glass, St.iron)] + [f([Note(.1, .8, 48, .8), Note(1, .5, 45, .8, {"roll": True})], 2) for f in (St.timpani, St.talking)] + [St.chain([(0, 1, 60, .8)], 2)]; ok("seven struck and rubbed things", all(y.shape == (96000, 2) and np.isfinite(y).all() and .02 < np.abs(y).max() < 1.2 for y in z), [round(float(np.abs(y).max()), 2) for y in z])
+from kw import sheet as Sh, space as Sp
+v = Sh.line("The=C4e moon=E4q. is=D4e low=C4q.~ | @.9 C4h G4T F#4T Eb4T"); short = 0
+try: Sh.line("C4q | D4w")
+except ValueError as e: short = "bar 1 has 1 beats" in str(e)
+ok("a tune written as text, and a bar that is too short", short and v.rows[3][:3] == (2.5, 3.5, 60) and [t for _, t in v.words] == ["The", "moon", "is", "low"] and len(v.rows) == 7)
+flat = lambda ns, L: Ck._tone([Note(q.t, q.d, q.p + .3, q.v) for q in ns], L); w = [Note(.2 + .4 * i, .2, q, .8) for i, q in enumerate((60, 64, 67))]; Ck.in_tune(flat, w, 1.6, leave=0); ok("a sharp instrument is played again in tune", abs(Ck.in_tune.report["before"] - 30) < 2 and abs(Ck.in_tune.report["after"]) < 2, Ck.in_tune.report)
+y = St.hands([(.2, .8, 4), (.7, .5, [1])], 1.2); x = np.zeros(2400, np.float32); x[0] = 1; z = Sp.put(x, "courtyard", (0, 4, 1.5)); ok("four people clap; a courtyard goes silent", .05 < np.abs(y).max() < 1.2 and np.abs(y[:7000]).max() < 1e-3 and 20 * np.log10(np.abs(z[72000:]).max(initial=1e-9) / np.abs(z).max()) < -60)
 shutil.rmtree(W, ignore_errors=True)
 print("SMOKE OK" if not bad else f"FAILED: {bad}"); sys.exit(bool(bad))

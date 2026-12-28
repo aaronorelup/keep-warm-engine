@@ -36,6 +36,8 @@ put(x, room='pool_hall', pos=(0, 4, 1.5), listener=None, wet=PATH 1, dry=PATH 1,
                                                                        pile up to +5 dB at .8: for organ and strings .4-.6
     van           1.75 x 3.3 x 1.35  .28 .2 .1          .7     .4-.8   padded metal box; standing waves at 50-260 Hz are the room
     small_tiled   2.4 x 3.3 x 2.5    .8 1.15 .55        1      .2-.4   hard and close
+    courtyard     11.5 x 9 x 6       1.2 1.05 .4            2      .3-.6   four stone walls and no roof: short, then really silent
+    ruin          70 x 82 x 24       2.6  2.7  .9           5      .5-1    a cathedral without its roof: the walls slap back late, from both sides and the far end. early=2 for more slap
     open_valley   outdoors                              5      1       ground, strong air loss, four hillsides answering after .8 1.4 2 2.9 s, 31-45 dB down and dark (late=3 to hear them)
     snow          outdoors                              3      1       nothing comes back. Use it next to a hall: the change is the effect
 
@@ -250,6 +252,8 @@ _PRESETS = {
  "great_hall":  dict(size=(38., 92., 31.), rt=(10., 9.6, 9.0, 8.5, 6.8, 4.2, 2.0), listener=(17., 27., 1.6), ref=6., scatter=.4, faces=(1, 1, 1, 1, 1.4, .8), alive=.5),
  "van":         dict(size=(1.75, 3.3, 1.35), rt=(.28, .24, .22, .20, .17, .14, .10), listener=(.62, 1.05, .75), ref=.7, scatter=.35, faces=(1, 1, 1.6, 1.2, 1.7, .6), alive=.1, modal=260.),
  "small_tiled": dict(size=(2.4, 3.3, 2.5), rt=(.80, .95, 1.1, 1.15, 1.05, .85, .55), listener=(.95, 1.15, 1.45), ref=1., scatter=.25, faces=(1, 1.1, .9, 1, 1, 1.5), alive=.2, modal=170.),
+ "courtyard":   dict(size=(11.5, 9., 6.), rt=(1.2, 1.15, 1.1, 1.05, .85, .6, .4), listener=(5.2, 1.9, 1.25), ref=2., scatter=.2, faces=(1, 1, 1, 1, 2., 40.), alive=.2),
+ "ruin":        dict(size=(70., 82., 24.), rt=(2.6, 2.8, 2.8, 2.7, 2.2, 1.6, .9), listener=(29., 15., 1.6), ref=5., scatter=.2, faces=(1, 1.3, 1, 1.2, 3., 40.), alive=.3),
  "open_valley": dict(size=None, ground=(.8, .7, .5, .4, .35, .3, .25), listener=(0, 0, 1.6), ref=5., air=2.5, alive=.5, smear=1.3, hills=((.82, -.75, .07, -21.), (1.37, .6, .11, -25.), (2.05, -.25, .17, -28.), (2.9, .8, .24, -32.))),
  "snow":        dict(size=None, ground=(.75, .5, .25, .13, .08, .05, .03), listener=(0, 0, 1.6), ref=3., air=1.6, alive=.2, smear=1.0),
 }
